@@ -1,0 +1,46 @@
+_BASE_: "./Base-RCNN-FPN-OPENDET.yaml"
+MODEL:
+  WEIGHTS: "detectron2://ImageNetPretrained/MSRA/R-50.pkl"
+  BACKBONE:
+    NAME: "build_bnca_resnet_fpn_backbone"
+  RESNETS:
+    DEPTH: 50
+  ROI_HEADS:
+    NAME: "OpenSetStandardROIHeads"
+    NUM_KNOWN_CLASSES: 1
+    NUM_CLASSES: 2
+  ROI_BOX_HEAD:
+    OUTPUT_LAYERS: "OPDetFastRCNNOutputLayers"
+UPLOSS:
+  WEIGHT: 0.0
+ICLOSS:
+  WEIGHT: 0.1
+BNCA:
+  ENABLED: True
+  ADAPTIVE_KERNEL: True
+  K_SIZE: 3
+  GAMMA: 2.0
+  B: 1.0
+DCL:
+  ENABLED: True
+  REPLACE_CE_WITH_FOCAL: True
+  FOCAL_ALPHA: 0.25
+  FOCAL_GAMMA: 2.0
+  LAMBDA_ICL: 1.0
+  LAMBDA_FL: 1.0
+  LOG_COMPONENTS: True
+OPDET:
+  DATA:
+    KNOWN_CATEGORY_IDS: [1]
+    REMOVE_IMAGES_WITHOUT_KNOWN: True
+DATASETS:
+  TRAIN: ("opdet_train",)
+  TEST: ("opdet_val",)
+SOLVER:
+  STEPS: (21000, 29000)
+  MAX_ITER: 32000
+  WARMUP_ITERS: 100
+  IMS_PER_BATCH: 4
+  AMP:
+    ENABLED: True
+OUTPUT_DIR: "./output/opdet_r50_bnca_dcl"
